@@ -98,6 +98,80 @@ export interface Library {
   address: string | null
 }
 
+export interface University {
+  id: string
+  name: string
+  code: string
+}
+
+export interface Program {
+  id: string
+  university_id: string
+  name: string
+  code: string
+}
+
+export interface Branch {
+  id: string
+  program_id: string
+  name: string
+  code: string
+}
+
+export interface Semester {
+  id: string
+  branch_id: string
+  number: number
+  name: string | null
+}
+
+export type SyllabusDocumentStatus =
+  | 'uploaded'
+  | 'processing'
+  | 'ready_for_review'
+  | 'verified'
+  | 'failed'
+
+export interface SyllabusDocument {
+  id: string
+  semester_id: string
+  title: string
+  original_filename: string
+  file_size: number
+  page_count: number | null
+  status: SyllabusDocumentStatus
+  extraction_method: string | null
+  error_message: string | null
+  processed_at: string | null
+}
+
+export interface SyllabusTopic {
+  id: string
+  name: string
+  description: string | null
+}
+
+export interface SyllabusUnit {
+  id: string
+  section_id: string
+  number: number
+  title: string
+  description: string | null
+  topics: SyllabusTopic[]
+}
+
+export type SyllabusSectionStatus = 'draft' | 'verified'
+
+export interface SyllabusSection {
+  id: string
+  document_id: string
+  subject_id: string | null
+  title: string
+  status: SyllabusSectionStatus
+  verified_at: string | null
+  units: SyllabusUnit[]
+}
+
 export interface Floor {
   id: string
   library_id: string
@@ -205,3 +279,31 @@ export interface ShelfCreatePayload {
 }
 
 export type ShelfUpdatePayload = Partial<ShelfCreatePayload>
+
+export interface UniversityCreatePayload {
+  name: string
+  code: string
+}
+
+export type UniversityUpdatePayload = Partial<UniversityCreatePayload>
+
+export interface ProgramCreatePayload {
+  name: string
+  code: string
+}
+
+export type ProgramUpdatePayload = Partial<ProgramCreatePayload>
+
+export interface BranchCreatePayload {
+  name: string
+  code: string
+}
+
+export type BranchUpdatePayload = Partial<BranchCreatePayload>
+
+export interface SemesterCreatePayload {
+  number: number
+  name?: string | null
+}
+
+export type SemesterUpdatePayload = Partial<SemesterCreatePayload>

@@ -111,13 +111,23 @@ availability filters, book detail with copy status and physical location);
 integration verified.
 
 **Admin interface (in progress):** librarian workspace with author, subject,
-book, physical-copy and library-location management wired to the API. All
-writes go through FastAPI into PostgreSQL - no direct database access from the
-UI. CSV/Excel bulk import is designed for but not implemented yet.
+book, physical-copy, library-location and academic-structure management wired
+to the API. All writes go through FastAPI into PostgreSQL - no direct database
+access from the UI. CSV/Excel bulk import is designed for but not implemented
+yet.
 
 **Later phases:** syllabus extraction, content indexing, recommendation
 engine, RAG assistant, 3D localization, librarian/admin interfaces and
 authentication.
+
+**Phase 2 (started):** academic structure (university -> program -> branch ->
+semester) implemented in the backend and admin UI; syllabus PDF upload,
+storage, PyMuPDF extraction and the syllabus document manager implemented;
+heuristic parsing into subject sections, units and topics implemented and
+validated on a real RGPV syllabus (9 sections x 5 units); review and
+verification workflow implemented in the backend (subject assignment, unit and
+topic editing, read-only verified sections) and in the librarian review screen.
+The student syllabus viewer follows.
 
 ## 10. Testing and evaluation
 

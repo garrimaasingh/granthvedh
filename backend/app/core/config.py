@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     database_url: str
     test_database_url: str | None = None
+    syllabus_storage_dir: Path = BACKEND_DIR.parent / "data" / "syllabus"
+    processed_data_dir: Path = BACKEND_DIR.parent / "data" / "processed"
+    max_syllabus_upload_mb: int = 20
 
     @property
     def cors_origins_list(self) -> list[str]:

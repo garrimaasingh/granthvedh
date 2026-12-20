@@ -106,6 +106,43 @@ displayed as academically relevant even when every copy is currently issued.
 
 ## Future entities (later phases)
 
-Users, universities, programs, branches, semesters, syllabus documents/units/
-topics, book chunks, topic-book mappings, digital resources, recommendations,
-book issues and notifications. They are intentionally not part of Phase 1.
+Users, syllabus documents/units/topics, book chunks, topic-book mappings,
+digital resources, recommendations, book issues and notifications. They are
+intentionally not part of Phase 1.
+
+## Phase 2 additions (academic structure, migration `fa22f3a2f75c`)
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `universities` | id, name, code | code UNIQUE |
+| `programs` | id, university_id, name, code | FK CASCADE; UNIQUE (university_id, code) |
+| `branches` | id, program_id, name, code | FK CASCADE; UNIQUE (program_id, code) |
+| `semesters` | id, branch_id, number, name | FK CASCADE; UNIQUE (branch_id, number); CHECK number 1-12 |
+
+Syllabus documents (next increment) will reference `subjects` and `semesters`
+with RESTRICT, so the academic structure cannot be deleted while a syllabus
+depends on it.
+
+## Phase 2 additions (syllabus documents, migration `17aa96a2877e`)
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `syllabus_documents` | id, semester_id, title, original_filename, storage_path, checksum, file_size, page_count, status, extraction_method, error_message, processed_at | FK semester RESTRICT, indexed; checksum UNIQUE |
+
+Status values: `uploaded`, `processing`, `ready_for_review`, `verified`,
+`failed`. The record is file-level on purpose: one PDF can cover several
+subjects, so units/topics will reference subject sections of the document in a
+later migration. The PDF itself lives on disk; the database stores its relative
+path and checksum.
+
+## Phase 2 additions (structured syllabus, migration `0abb9fbb0107`)
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `syllabus_sections` | id, document_id, subject_id, title, status, verified_at | FK document CASCADE; FK subject RESTRICT (nullable until reviewed); UNIQUE (document_id, subject_id) |
+| `syllabus_units` | id, section_id, number, title, description, position | FK section CASCADE; UNIQUE (section_id, number) |
+| `syllabus_topics` | id, unit_id, parent_topic_id, name, description, position | FK unit CASCADE; parent FK self CASCADE |
+
+Section status: `draft` or `verified`. Parsed sections start as drafts and
+only become authoritative after librarian review; a verified structure cannot
+be re-parsed (a new document revision is required).

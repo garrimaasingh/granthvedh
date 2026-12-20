@@ -17,6 +17,9 @@ export function AppLayout() {
             <Link to="/" className="text-ink-600 transition-colors hover:text-accent-700">
               Catalogue
             </Link>
+            <Link to="/syllabus" className="text-ink-600 transition-colors hover:text-accent-700">
+              Syllabus
+            </Link>
             <Link to="/admin" className="text-ink-600 transition-colors hover:text-accent-700">
               Librarian
             </Link>

@@ -194,3 +194,183 @@ for Granthवेध.
 - No backend, schema or migration changes were required.
 - Remaining: CSV/Excel bulk import (architecture prepared), authentication
   (later phase) and final documentation of the admin flow.
+---
+
+## 2026-12-20 - Phase 2 increment 1 (backend): academic structure
+
+### Completed
+
+- Sample syllabus received from the user (RGPV, Information Technology,
+  V-Semester PDF covering several subjects) and stored at
+  `data/syllabus/rgpv_it_sem5.pdf` for extraction development.
+- New models and tables: `universities`, `programs`, `branches`, `semesters`
+  (cascading FKs, codes unique per parent, semester number CHECK 1-12).
+- Alembic migration `fa22f3a2f75c` generated against PostgreSQL and applied.
+- Pydantic schemas, repository, service and 21 REST endpoints
+  (`/universities`, `/universities/{id}/programs`, `/programs/{id}/branches`,
+  `/branches/{id}/semesters` plus PATCH/DELETE by id).
+- 5 new API tests; backend suite now 31 passing.
+
+### Observations
+
+- The sample PDF contains multiple subjects in one file (OS, Networks,
+  electives, lab). The syllabus document model planned for increment 2 assumes
+  one document -> one subject, so this needs a design decision (e.g. one
+  uploaded file producing several subject sections, or checksum uniqueness per
+  subject).
+
+### Next
+
+- Academic structure admin UI, then syllabus upload/extraction (increment 2).
+---
+
+## 2026-12-20 - Phase 2 increment 1 (frontend): academic structure manager
+
+### Completed
+
+- Admin page `/admin/academic`: drill-down University -> Program -> Branch ->
+  Semester with create, edit and guarded delete at every level.
+- Typed academic service layer (`services/academic.ts`) and four reusable
+  forms (`AcademicForms.tsx`); the librarian workspace links the new manager.
+- 2 new page tests (list + create flows); frontend suite now 25 passing and
+  the production build passes.
+
+### Next
+
+- Syllabus document upload/extraction (increment 2), including the
+  multi-subject PDF design decision.
+---
+
+## 2026-12-20 - Phase 2 increment 2 (backend): syllabus upload, storage and extraction
+
+### Completed
+
+- `syllabus_documents` table (migration `17aa96a2877e`): file-level record
+  linked to a semester (RESTRICT), with checksum UNIQUE, storage path, size,
+  page count, status, extraction method and error message.
+- PDF upload API with magic-byte validation, configurable size limit (20 MB),
+  SHA-256 duplicate detection, and storage under `data/syllabus`
+  (`SYLLABUS_STORAGE_DIR`).
+- PyMuPDF extraction (page text, scanned-page detection, page-level raw
+  artifact in `data/processed/syllabus/<id>.json`), run through a background
+  worker so the request is not blocked.
+- Endpoints: upload, list/filter, get, download, process, delete.
+- 6 new tests; backend suite now 37 passing. The real RGPV sample extracts
+  text from all 17 pages (no images, so no OCR needed).
+
+### Decisions
+
+- The document record is file-level (no subject FK): the sample PDF covers
+  several subjects, so subject sections will reference the document in the
+  next increment instead of forcing one subject per file.
+- OCR is not installed; pages that need it are flagged and the document is
+  marked failed only when no page has extractable text.
+
+### Next
+
+- Syllabus admin UI (upload + status), then parsing into subject sections,
+  units and topics with the review/verification workflow.
+---
+
+## 2026-12-20 - Phase 2 increment 2 (frontend): syllabus document manager
+
+### Completed
+
+- Admin page `/admin/syllabus`: upload a syllabus PDF (title, semester
+  picker, file), list documents with status badges, page count, extraction
+  method and error messages, queue text extraction, download the stored PDF
+  and delete with confirmation.
+- Automatic list refresh while any document is processing.
+- `services/syllabus.ts` plus multipart support in the API client
+  (`FormData` bodies are sent without forcing a JSON content type).
+- `useSemesterOptions` flattens University -> Program -> Branch -> Semester
+  into labelled options.
+- 3 new page tests; frontend suite now 28 passing, production build passes.
+
+### Next
+
+- Parsing the extracted text into subject sections, units and topics, and the
+  review/verification workflow.
+---
+
+## 2026-12-20 - Phase 2 increment 3 (backend): structured syllabus parsing
+
+### Completed
+
+- Tables `syllabus_sections` (subject link per document, draft/verified
+  status), `syllabus_units` and `syllabus_topics` (migration `0abb9fbb0107`).
+- Heuristic parser (`syllabus_parser.py`): detects subject headings
+  (including elective/lab prefixes), unit headings in roman or decimal form,
+  splits topics on commas/semicolons while preserving parenthesised lists, and
+  stops at references / course outcomes so they do not leak into the last
+  unit.
+- `POST /syllabus-documents/{id}/parse` and
+  `GET /syllabus-documents/{id}/sections` (nested units and topics).
+  Re-parsing replaces drafts but is refused once sections are verified.
+- 5 new tests (parser unit tests + parse API); backend suite now 42 passing.
+
+### Validation on the real syllabus
+
+`rgpv_it_sem5.pdf` parses into 9 subject sections (OS, Networks, three
+departmental electives, three open electives, Advanced Java Lab), each with 5
+units and topic lists (e.g. Operating Systems: 9/12/15/11/13 topics).
+
+### Next
+
+- Review/verification workflow: assign a section to a Subject, edit units and
+  topics, verify a section (UI + endpoints).
+---
+
+## 2026-12-20 - Phase 2 increment 4 (backend): review and verification workflow
+
+### Completed
+
+- Section/unit/topic editing endpoints: assign a subject to a parsed section,
+  add/update/delete units and topics, delete draft sections.
+- Verification: a section can be verified only when it has a subject and at
+  least one unit; verification timestamps the section and marks the document
+  verified once every section is verified.
+- Verified sections are read-only (409 `SYLLABUS_SECTION_VERIFIED`) and
+  re-parsing a document with verified sections is refused.
+- 1 new end-to-end API test (review -> verify -> lock); backend suite now 43
+  passing.
+
+### Next
+
+- Frontend review screen for sections, units and topics, then the student
+  syllabus viewer.
+---
+
+## 2026-12-20 - Phase 2 increment 5 (frontend): syllabus review screen
+
+### Completed
+
+- `/admin/syllabus/:documentId/review`: per-section review cards with subject
+  assignment, unit and topic lists, inline add/remove for units and topics,
+  section verification and guarded section deletion.
+- Verified sections render read-only; the verify action is disabled until a
+  subject is assigned.
+- "Review structure" action added to the syllabus document list.
+- 2 new page tests; frontend suite now 30 passing; production build passes.
+
+### Next
+
+- Student syllabus viewer, then bulk import / remaining Phase 2 polish.
+---
+
+## 2026-12-20 - Phase 2 increment 6: student syllabus viewer
+
+### Completed
+
+- `GET /syllabus-sections` with `subject_id`, `semester_id` and `status`
+  filters (verified by default), used by the student viewer. Covered by the
+  existing review/verify API test (43 backend tests passing).
+- Student page `/syllabus` with semester and subject filters, reading verified
+  sections with their units and topics; "Syllabus" link added to the header.
+- Frontend production build passes and the frontend suite is now 32 tests,
+  including dedicated viewer tests (rendering and empty state).
+
+### Notes
+
+- The viewer only shows verified sections, so draft or unreviewed extraction
+  is never presented as authoritative.

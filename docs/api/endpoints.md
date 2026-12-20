@@ -81,6 +81,47 @@ description (case-insensitive ILIKE in Phase 1).
 | GET / POST | `/racks/{rack_id}/shelves` |
 | GET / PATCH / DELETE | `/shelves/{shelf_id}` |
 
+### Academic structure
+
+| Method | Path |
+|---|---|
+| GET / POST | `/universities` |
+| GET / PATCH / DELETE | `/universities/{university_id}` |
+| GET / POST | `/universities/{university_id}/programs` |
+| GET / PATCH / DELETE | `/programs/{program_id}` |
+| GET / POST | `/programs/{program_id}/branches` |
+| GET / PATCH / DELETE | `/branches/{branch_id}` |
+| GET / POST | `/branches/{branch_id}/semesters` |
+| GET / PATCH / DELETE | `/semesters/{semester_id}` |
+
+### Syllabus documents
+
+| Method | Path | Description |
+|---|---|---|
+| POST | `/syllabus-documents` | Multipart upload (`file`, `semester_id`, `title`) |
+| GET | `/syllabus-documents` | Filter by `semester_id` and `status` |
+| GET | `/syllabus-documents/{document_id}` | Metadata and processing status |
+| GET | `/syllabus-documents/{document_id}/file` | Download the stored PDF |
+| POST | `/syllabus-documents/{document_id}/process` | Queue extraction (202) |
+| POST | `/syllabus-documents/{document_id}/parse` | Parse extracted text into sections, units and topics |
+| GET | `/syllabus-documents/{document_id}/sections` | Structured sections with nested units and topics |
+| DELETE | `/syllabus-documents/{document_id}` | Remove record, PDF and artifact |
+
+### Syllabus structure review
+
+| Method | Path | Description |
+|---|---|---|
+| PATCH | `/syllabus-sections/{section_id}` | Assign a subject / rename a draft section |
+| DELETE | `/syllabus-sections/{section_id}` | Delete a draft section |
+| POST | `/syllabus-sections/{section_id}/verify` | Verify (requires subject + unit) |
+| POST | `/syllabus-sections/{section_id}/units` | Add a unit |
+| PATCH / DELETE | `/syllabus-units/{unit_id}` | Update / delete a unit |
+| POST | `/syllabus-units/{unit_id}/topics` | Add a topic |
+| PATCH / DELETE | `/syllabus-topics/{topic_id}` | Update / delete a topic |
+
+Verified sections are read-only; changing them requires a new document
+revision.
+
 ## Examples
 
 Create a book:

@@ -95,6 +95,9 @@ Routes under `/admin` (all writes go through the same FastAPI endpoints):
 | `/admin/authors` | Create / edit / delete authors |
 | `/admin/subjects` | Create / edit / delete subjects |
 | `/admin/locations` | Drill-down Library → Section → Rack → Shelf manager |
+| `/admin/academic` | Drill-down University → Program → Branch → Semester manager |
+| `/admin/syllabus` | Upload syllabus PDFs, extract text, download / delete documents |
+| `/admin/syllabus/:documentId/review` | Assign subjects, edit units/topics, verify sections |
 
 The library is single-floor, so the location UI hides the Floor level: it
 reuses the library's one floor (creating a "Ground Floor" only if a library has

@@ -23,6 +23,16 @@ const MANAGERS = [
     title: 'Library locations',
     description: 'Manage libraries, sections, racks and shelves. The single floor is handled automatically.',
   },
+  {
+    to: '/admin/academic',
+    title: 'Academic structure',
+    description: 'Universities, programs, branches and semesters used by syllabus documents.',
+  },
+  {
+    to: '/admin/syllabus',
+    title: 'Syllabus documents',
+    description: 'Upload syllabus PDFs, extract their text and review the result.',
+  },
 ]
 
 export function AdminHomePage() {

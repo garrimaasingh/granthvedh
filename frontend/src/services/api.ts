@@ -69,7 +69,9 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   const { body: requestBody, ...init } = options
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
-  if (requestBody !== undefined) {
+  const isFormData = requestBody instanceof FormData
+  if (requestBody !== undefined && !isFormData) {
+    // Let the browser set the multipart boundary for FormData bodies.
     headers.set('Content-Type', 'application/json')
   }
 
@@ -78,7 +80,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers,
-      body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
+      body:
+        requestBody === undefined
+          ? undefined
+          : isFormData
+            ? requestBody
+            : JSON.stringify(requestBody),
     })
   } catch {
     throw new ApiError(

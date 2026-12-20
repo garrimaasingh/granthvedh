@@ -80,7 +80,7 @@ References must be added with proper citations before submission.
 
 ## 7. System design
 
-- **Frontend (planned):** React + TypeScript + Vite + Tailwind CSS.
+- **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS (implemented).
 - **Backend:** FastAPI, Pydantic v2, SQLAlchemy 2, Alembic.
 - **Database:** PostgreSQL 19.
 - **AI layer (later):** Sentence Transformers, FAISS, Ollama.
@@ -104,16 +104,30 @@ Full details in `docs/database/schema.md`.
 ## 9. Implementation status
 
 **Phase 1 (completed):** REST API with 19 paths / 46 operations; initial
-Alembic migration applied to PostgreSQL; 26 automated tests passing.
+Alembic migration applied to PostgreSQL; 26 backend automated tests passing.
+Student-facing React catalogue (search by title/author/ISBN, subject and
+availability filters, book detail with copy status and physical location);
+13 frontend tests plus a production build passing; live frontend-to-backend
+integration verified.
+
+**Admin interface (in progress):** librarian workspace with author, subject,
+book, physical-copy and library-location management wired to the API. All
+writes go through FastAPI into PostgreSQL - no direct database access from the
+UI. CSV/Excel bulk import is designed for but not implemented yet.
 
 **Later phases:** syllabus extraction, content indexing, recommendation
-engine, RAG assistant, 3D localization, frontend application.
+engine, RAG assistant, 3D localization, librarian/admin interfaces and
+authentication.
 
 ## 10. Testing and evaluation
 
 Current: 26 backend tests covering CRUD, validation, conflict handling,
 availability aggregation and location resolution, executed against a
 dedicated PostgreSQL test database (migration validated by the suite itself).
+13 frontend tests cover API error normalization, catalogue states
+(loading/success/empty/error+retry), book detail rendering with locations and
+search behaviour; an opt-in integration suite exercises the frontend service
+layer against the live backend.
 
 Planned evaluation:
 

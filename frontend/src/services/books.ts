@@ -3,6 +3,7 @@ import type {
   BookCopyCreatePayload,
   BookCreatePayload,
   BookDetail,
+  BookImportResult,
   BookListItem,
   BookSearchParams,
   BookUpdatePayload,
@@ -36,6 +37,12 @@ export function getBook(bookId: string, signal?: AbortSignal): Promise<BookDetai
 
 export function createBook(payload: BookCreatePayload): Promise<BookDetail> {
   return apiRequest('/books', { method: 'POST', body: payload })
+}
+
+export function importBooksCsv(file: File): Promise<BookImportResult> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiRequest('/books/import', { method: 'POST', body: formData })
 }
 
 export function updateBook(bookId: string, payload: BookUpdatePayload): Promise<BookDetail> {

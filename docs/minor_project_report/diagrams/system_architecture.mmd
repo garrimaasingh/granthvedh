@@ -1,0 +1,34 @@
+%% Overall system architecture - implemented components only (planned layer dashed).
+flowchart TB
+    subgraph Clients
+        WEB["React web app<br/>(Vite + TypeScript)"]
+        AND["Android app<br/>(Capacitor WebView)"]
+    end
+
+    subgraph Backend["FastAPI backend"]
+        ROUTERS["API routers<br/>(v1 endpoints)"]
+        SERVICES["Services<br/>(business rules, transactions)"]
+        WORKER["Background worker<br/>(syllabus extraction)"]
+        REPOS["Repositories<br/>(data access)"]
+    end
+
+    subgraph Data
+        PG[("PostgreSQL 19<br/>18 application tables")]
+        FILES[("Local file storage<br/>data/syllabus, data/processed")]
+    end
+
+    subgraph Planned["Planned - not implemented"]
+        FAISS[("FAISS vector index")]
+        LLM["Ollama LLM"]
+    end
+
+    WEB -->|"HTTP / REST"| ROUTERS
+    AND -->|"HTTP / REST"| ROUTERS
+    ROUTERS --> SERVICES
+    SERVICES --> REPOS
+    REPOS --> PG
+    WORKER --> FILES
+    WORKER --> PG
+    SERVICES --> FILES
+    SERVICES -.->|"future"| FAISS
+    SERVICES -.->|"future RAG"| LLM

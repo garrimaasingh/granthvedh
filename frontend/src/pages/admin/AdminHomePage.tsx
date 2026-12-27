@@ -33,6 +33,11 @@ const MANAGERS = [
     title: 'Syllabus documents',
     description: 'Upload syllabus PDFs, extract their text and review the result.',
   },
+  {
+    to: '/settings',
+    title: 'Server settings',
+    description: 'Switch between the LAN development server and a production HTTPS server.',
+  },
 ]
 
 export function AdminHomePage() {

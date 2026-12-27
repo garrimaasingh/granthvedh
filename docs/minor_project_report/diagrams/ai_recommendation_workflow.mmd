@@ -1,0 +1,22 @@
+%% AI recommendation workflow - PLANNED, not implemented.
+%% Everything in this diagram belongs to future phases.
+flowchart TD
+    Q["Student query<br/>+ selected syllabus context"] --> EMB["Embed query<br/>(Sentence Transformers)"]
+    EMB --> HYB["Hybrid retrieval<br/>PostgreSQL full-text + FAISS"]
+    HYB --> CAND["Candidate book chunks<br/>with book, chapter, page metadata"]
+
+    CAND --> COV["Syllabus coverage C"]
+    CAND --> REL["Semantic relevance R"]
+    LEVEL["Learning level L"] --> SCORE
+    AVAIL["Accessibility A<br/>(copies, digital alternatives)"] --> SCORE
+    PREF["Preference match P"] --> SCORE
+    COV --> SCORE
+    REL --> SCORE
+
+    SCORE{"S = 0.35C + 0.30R + 0.15L + 0.10A + 0.10P<br/>(weights to be evaluated)"}
+    SCORE --> RANK["Ranked candidate resources"]
+    RANK --> LLM["LLM explains the ranking<br/>(does not decide it)"]
+    LLM --> OUT["Student sees books, reasons,<br/>evidence citations and locations"]
+
+    NOTE["PLANNED - none of these steps<br/>is implemented yet"]
+    Q -.-> NOTE

@@ -31,3 +31,10 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Android / Gradle build output
+frontend/android/app/build/
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/local.properties
+

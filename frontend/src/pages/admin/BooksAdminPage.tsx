@@ -73,7 +73,14 @@ export function BooksAdminPage() {
       <AdminPageHeader
         title="Books"
         description="Catalogue records with authors and subjects. Physical copies are managed per book."
-        actions={<Button onClick={() => navigate('/admin/books/new')}>Add book</Button>}
+        actions={
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate('/admin/books/import')}>
+              Import CSV
+            </Button>
+            <Button onClick={() => navigate('/admin/books/new')}>Add book</Button>
+          </div>
+        }
       />
 
       {feedback && (

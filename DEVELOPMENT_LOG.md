@@ -374,3 +374,38 @@ units and topic lists (e.g. Operating Systems: 9/12/15/11/13 topics).
 
 - The viewer only shows verified sections, so draft or unreviewed extraction
   is never presented as authoritative.
+---
+
+## 2026-12-20 - Increment: CSV bulk book import
+
+### Completed
+
+- `POST /books/import` (multipart CSV): columns title (required), subtitle,
+  isbn, publisher, edition, publication_year, language, description,
+  keywords (;), subject (existing name) and authors (; existing names).
+  Rows import independently; failures are reported with spreadsheet row
+  numbers, and the response does not hide partial success.
+- Librarian import screen `/admin/books/import` with result summary and a
+  per-row failure table, linked from the books manager.
+- 2 new backend tests (45 passing); frontend build passes and the 32 existing
+  tests remain green.
+
+### Notes
+
+- CSV only for now; Excel (.xlsx) can be added later with the same endpoint
+  by reading the sheet with openpyxl. The import UI still needs a dedicated
+  frontend test.
+---
+
+## 2026-12-20 - Android packaging (Capacitor)
+
+- React app wrapped with Capacitor (`@capacitor/core|android|cli`), app id
+  `com.granthvedh.app`, web dir `dist`.
+- Debug APK built: `frontend/android/app/build/outputs/apk/debug/app-debug.apk`
+  (4.65 MB) with the installed Android SDK (platforms up to 37, Java 21).
+- Cleartext HTTP enabled for local development (the packaged app calls the LAN
+  FastAPI URL); production should use HTTPS.
+- Workaround: the JVM cannot handle the Devanagari project path, so the build
+  runs through an NTFS junction `D:\granthvedh_ascii` -> `D:\Granthवेध`.
+- Pending: app icon/splash, release signing, HTTPS backend, and documentation
+  of install steps.

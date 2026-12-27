@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiRequest } from './api'
+import {
+  ApiError,
+  apiRequest,
+  getApiBaseUrl,
+  resetApiBaseUrl,
+  setApiBaseUrl,
+} from './api'
 
 function fakeResponse(body: unknown, status = 200): Response {
   return {
@@ -85,5 +91,23 @@ describe('apiRequest', () => {
     expect(init.method).toBe('POST')
     expect(init.body).toBe(JSON.stringify({ title: 'Database Concepts' }))
     expect((init.headers as Headers).get('Content-Type')).toBe('application/json')
+  })
+})
+
+describe('server configuration', () => {
+  afterEach(() => {
+    resetApiBaseUrl()
+  })
+
+  it('falls back to the build-time default address', () => {
+    resetApiBaseUrl()
+
+    expect(getApiBaseUrl()).toMatch(/^https?:\/\//)
+  })
+
+  it('prefers and normalizes a saved runtime address', () => {
+    setApiBaseUrl('https://api.example.edu/api/v1/')
+
+    expect(getApiBaseUrl()).toBe('https://api.example.edu/api/v1')
   })
 })

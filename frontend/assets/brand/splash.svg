@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#1b4a3d"/>
+      <stop offset="60%" stop-color="#123630"/>
+      <stop offset="100%" stop-color="#0d2b26"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(0.82) translate(-512 -512)">
+    <g fill="none" stroke="#c9a45c" stroke-linecap="round">
+      <g stroke-width="10" opacity="0.85">
+        <path d="M512 470 v-110"/>
+        <path d="M436 486 l-52 -92"/>
+        <path d="M588 486 l52 -92"/>
+        <path d="M372 524 l-82 -56"/>
+        <path d="M652 524 l82 -56"/>
+      </g>
+      <g stroke-width="24" stroke-linejoin="round">
+        <path d="M512 590 C 430 535 330 525 252 552 L252 746 C 330 718 430 728 512 784 Z"/>
+        <path d="M512 590 C 594 535 694 525 772 552 L772 746 C 694 718 594 728 512 784 Z"/>
+        <path d="M512 590 V784"/>
+      </g>
+      <g stroke-width="8" opacity="0.55">
+        <path d="M312 604 C 370 586 428 592 470 618"/>
+        <path d="M312 660 C 370 642 428 648 470 674"/>
+        <path d="M712 604 C 654 586 596 592 554 618"/>
+        <path d="M712 660 C 654 642 596 648 554 674"/>
+      </g>
+    </g>
+  </g>
+</svg>

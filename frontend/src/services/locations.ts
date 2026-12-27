@@ -15,7 +15,7 @@ import type {
   ShelfCreatePayload,
   ShelfUpdatePayload,
 } from '../types/api'
-import { apiRequest } from './api'
+import { ApiError, apiRequest } from './api'
 
 // ---- libraries -------------------------------------------------------------
 export function listLibraries(signal?: AbortSignal): Promise<Library[]> {
@@ -130,4 +130,44 @@ export function updateShelf(shelfId: string, payload: ShelfUpdatePayload): Promi
 
 export function deleteShelf(shelfId: string): Promise<void> {
   return apiRequest(`/shelves/${encodeURIComponent(shelfId)}`, { method: 'DELETE' })
+}
+
+// ---- read-only map layout ---------------------------------------------------
+export interface LibraryLayoutSection {
+  section: Section
+  racks: { rack: Rack; shelves: Shelf[] }[]
+}
+
+export interface LibraryLayout {
+  library: Library
+  floor: Floor | null
+  sections: LibraryLayoutSection[]
+}
+
+/** Loads one library's full shelf tree for the schematic map. */
+export async function loadLibraryLayout(
+  libraryId: string,
+  signal?: AbortSignal,
+): Promise<LibraryLayout> {
+  const libraries = await listLibraries(signal)
+  const library = libraries.find((item) => item.id === libraryId)
+  if (!library) {
+    throw new ApiError(404, 'LIBRARY_NOT_FOUND', 'The library was not found.')
+  }
+
+  const floors = await listFloors(libraryId, signal)
+  const floor = floors[0] ?? null
+  const sections = floor ? await listSections(floor.id, signal) : []
+
+  const layoutSections: LibraryLayoutSection[] = []
+  for (const section of sections) {
+    const racks = await listRacks(section.id, signal)
+    const layoutRacks: { rack: Rack; shelves: Shelf[] }[] = []
+    for (const rack of racks) {
+      layoutRacks.push({ rack, shelves: await listShelves(rack.id, signal) })
+    }
+    layoutSections.push({ section, racks: layoutRacks })
+  }
+
+  return { library, floor, sections: layoutSections }
 }

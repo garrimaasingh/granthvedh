@@ -36,22 +36,22 @@ export function BookDetailPage() {
           <ErrorState error={error} onRetry={reload} />
         ) : book ? (
           <article className="space-y-10">
-            <header className="border-b border-paper-200 pb-8">
+            <header className="rounded-sm bg-ink-900 px-5 py-8 text-paper-50 sm:px-8">
               {book.subject && (
-                <p className="text-xs uppercase tracking-[0.25em] text-accent-600">
+                <p className="text-xs uppercase tracking-[0.25em] text-accent-300">
                   {book.subject.name}
                 </p>
               )}
-              <h1 className="mt-3 font-display text-4xl leading-tight text-ink-900">
-                {book.title}
-              </h1>
+              <h1 className="mt-3 font-display text-4xl leading-tight">{book.title}</h1>
               {book.subtitle && (
-                <p className="mt-2 font-display text-xl text-ink-500">{book.subtitle}</p>
+                <p className="mt-2 font-display text-xl text-paper-200/70">{book.subtitle}</p>
               )}
               {book.authors.length > 0 && (
-                <p className="mt-3 text-lg text-ink-700">{formatAuthors(book.authors)}</p>
+                <p className="mt-3 text-lg text-paper-100/80">
+                  {formatAuthors(book.authors)}
+                </p>
               )}
-              <div className="mt-4">
+              <div className="mt-4 inline-flex rounded-full bg-paper-50 px-3 py-1">
                 <AvailabilityBadge
                   available={book.available_copies}
                   total={book.total_copies}
@@ -88,6 +88,14 @@ export function BookDetailPage() {
                               Accession {copy.accession_number}
                             </p>
                             <CopyLocation location={copy.location} />
+                            {copy.location && (
+                              <Link
+                                to={`/map?library=${copy.location.library_id}&shelf=${copy.location.shelf_id}`}
+                                className="inline-block text-xs text-accent-700 underline-offset-4 hover:underline"
+                              >
+                                View on library map →
+                              </Link>
+                            )}
                           </div>
                           <StatusBadge status={copy.status} />
                         </li>
@@ -98,7 +106,7 @@ export function BookDetailPage() {
               </div>
 
               <aside className="space-y-6">
-                <section className="rounded-sm border border-paper-200 bg-white/60 p-5">
+                <section className="rounded-sm border border-paper-200 bg-paper-100/60 p-5">
                   <h2 className="text-xs uppercase tracking-[0.2em] text-ink-400">
                     Bibliographic details
                   </h2>

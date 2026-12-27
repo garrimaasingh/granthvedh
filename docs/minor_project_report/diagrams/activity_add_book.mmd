@@ -1,0 +1,26 @@
+%% Activity diagram - librarian adds a book and registers copies.
+flowchart TD
+    A(["Start: /admin/books/new"]) --> B["Enter title, ISBN, publisher,<br/>edition, year, language"]
+    B --> C["Select subject"]
+    C --> D["Pick authors<br/>(selection order = author order)"]
+    D --> E["Submit form"]
+    E --> F{"Client validation<br/>title required, year 1000-2100"}
+    F -- invalid --> G["Show field errors"] --> B
+    F -- valid --> H["POST /api/v1/books"]
+    H --> I{"API response"}
+    I -- "201 Created" --> J["Navigate to edit page"]
+    I -- "409 ISBN exists" --> K["Conflict banner"] --> B
+    I -- "422 validation" --> K
+    I -- "404 subject/author" --> K
+    J --> L["Register a copy:<br/>accession number, shelf, status"]
+    L --> M{"Status = available?"}
+    M -- yes --> N{"Shelf selected?"}
+    N -- no --> O["Form and API refuse<br/>(422 SHELF_REQUIRED_FOR_AVAILABLE)"] --> L
+    N -- yes --> P["POST /books/{id}/copies"]
+    M -- "no (processing, issued, ...)" --> P
+    P --> Q{"Saved?"}
+    Q -- "409 duplicate accession" --> R["Error banner"] --> L
+    Q -- yes --> S["List and availability refresh"]
+    S --> T{"More copies?"}
+    T -- yes --> L
+    T -- no --> U(["End"])

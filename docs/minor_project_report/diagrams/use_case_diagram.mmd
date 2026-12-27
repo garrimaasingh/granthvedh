@@ -1,0 +1,41 @@
+%% Use case diagram (Mermaid flowchart approximation).
+%% Solid use cases are implemented; dashed ones are planned.
+flowchart LR
+    ST(["Student"])
+    LB(["Librarian"])
+
+    subgraph GV["Granthवेध"]
+        UC1(["Search catalogue"])
+        UC2(["View book details,<br/>availability and location"])
+        UC3(["Browse verified syllabus"])
+        UC4(["View library map"])
+        UC5(["Manage books, authors,<br/>subjects and copies"])
+        UC6(["Manage library locations"])
+        UC7(["Manage academic structure"])
+        UC8(["Upload syllabus PDF"])
+        UC9(["Review and verify<br/>syllabus structure"])
+        UC10(["Import books from CSV"])
+        UC11(["Configure API server"])
+        UC12(["Ask academic questions<br/>(RAG)"])
+        UC13(["Get recommendations"])
+        UC14(["Manage users and roles"])
+    end
+
+    ST --> UC1
+    ST --> UC2
+    ST --> UC3
+    ST --> UC4
+    ST -.-> UC12
+    ST -.-> UC13
+
+    LB --> UC5
+    LB --> UC6
+    LB --> UC7
+    LB --> UC8
+    LB --> UC9
+    LB --> UC10
+    LB --> UC11
+    LB -.-> UC14
+
+    UC1 -.->|"includes"| UC2
+    UC9 -.->|"requires"| UC8

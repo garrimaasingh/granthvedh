@@ -1,0 +1,12 @@
+%% DFD Level 0 - context diagram.
+flowchart LR
+    STUDENT(["Student"])
+    LIB(["Librarian"])
+    GV(("0<br/>Granthवेध<br/>System"))
+    ADMIN(["Administrator<br/>(planned)"])
+
+    STUDENT -->|"search query, filters,<br/>syllabus selection"| GV
+    GV -->|"book results, availability,<br/>locations, verified syllabus"| STUDENT
+    LIB -->|"book / copy / location /<br/>syllabus data, verification"| GV
+    GV -->|"structured records,<br/>extraction status"| LIB
+    ADMIN -.->|"roles, configuration<br/>(future)"| GV

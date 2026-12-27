@@ -5,7 +5,7 @@ import type {
   SyllabusTopic,
   SyllabusUnit,
 } from '../types/api'
-import { API_BASE_URL, apiRequest } from './api'
+import { apiRequest, getApiBaseUrl } from './api'
 
 interface SyllabusFilter {
   semester_id?: string
@@ -50,7 +50,7 @@ export function deleteSyllabusDocument(documentId: string): Promise<void> {
 }
 
 export function syllabusDocumentFileUrl(documentId: string): string {
-  return `${API_BASE_URL}/syllabus-documents/${encodeURIComponent(documentId)}/file`
+  return `${getApiBaseUrl()}/syllabus-documents/${encodeURIComponent(documentId)}/file`
 }
 
 // ---- structured sections ---------------------------------------------------

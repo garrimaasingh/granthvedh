@@ -5,22 +5,26 @@
     serif;
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 
-  --color-paper-50: #faf7f1;
-  --color-paper-100: #f4efe5;
-  --color-paper-200: #e9e1d3;
-  --color-paper-300: #d9cebb;
+  /* Cream reading surfaces */
+  --color-paper-50: #f7f2e7;
+  --color-paper-100: #efe7d6;
+  --color-paper-200: #e2d7c2;
+  --color-paper-300: #cdbfa4;
 
-  --color-ink-300: #a89f93;
-  --color-ink-400: #8b8175;
-  --color-ink-500: #6f665a;
-  --color-ink-600: #554d43;
-  --color-ink-700: #403a32;
-  --color-ink-900: #211d18;
+  /* Deep forest ink */
+  --color-ink-300: #8c9a90;
+  --color-ink-400: #6f7f75;
+  --color-ink-500: #55655b;
+  --color-ink-600: #3d4d44;
+  --color-ink-700: #2a3a32;
+  --color-ink-900: #0d2b26;
 
-  --color-accent-300: #d9a1a8;
-  --color-accent-600: #8a1c2b;
-  --color-accent-700: #6f1623;
+  /* Brass / gold */
+  --color-accent-300: #e3cfa0;
+  --color-accent-600: #a17a33;
+  --color-accent-700: #7d5c22;
 
+  /* Sage */
   --color-moss-600: #3f6b4f;
   --color-moss-700: #31543e;
 }
@@ -31,6 +35,6 @@
   }
 
   ::selection {
-    @apply bg-accent-600/15;
+    @apply bg-accent-300/50;
   }
 }

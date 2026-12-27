@@ -162,6 +162,17 @@ export interface SyllabusUnit {
 
 export type SyllabusSectionStatus = 'draft' | 'verified'
 
+export interface BookImportRowError {
+  row: number
+  message: string
+}
+
+export interface BookImportResult {
+  created: number
+  total_rows: number
+  failed: BookImportRowError[]
+}
+
 export interface SyllabusSection {
   id: string
   document_id: string

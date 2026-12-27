@@ -131,3 +131,42 @@ def test_unknown_book_returns_404(client):
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "BOOK_NOT_FOUND"
+
+
+def test_import_books_from_csv(client):
+    client.post("/api/v1/authors", json={"name": "Silberschatz"})
+    client.post("/api/v1/subjects", json={"name": "DBMS"})
+    csv_content = (
+        "title,isbn,authors,subject,publication_year,keywords\n"
+        "Database System Concepts,978-1,Silberschatz,DBMS,2010,relational;sql\n"
+        "Imported Book,978-2,Silberschatz,,not-a-year,testing\n"
+        ",978-3,,,,\n"
+        "Unknown Subject Book,978-4,,Missing Subject,,\n"
+    )
+
+    response = client.post(
+        "/api/v1/books/import",
+        files={"file": ("books.csv", csv_content.encode(), "text/csv")},
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["created"] == 1
+    assert body["total_rows"] == 4
+    assert [failure["row"] for failure in body["failed"]] == [3, 4, 5]
+
+    imported = client.get(
+        "/api/v1/books", params={"q": "Database System Concepts"}
+    ).json()
+    assert imported["total"] == 1
+    assert imported["items"][0]["authors"][0]["name"] == "Silberschatz"
+
+
+def test_import_requires_title_column(client):
+    response = client.post(
+        "/api/v1/books/import",
+        files={"file": ("books.csv", b"author,isbn\nX,1\n", "text/csv")},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "BOOK_IMPORT_INVALID_HEADER"

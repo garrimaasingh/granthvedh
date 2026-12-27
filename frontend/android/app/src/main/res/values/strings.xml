@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Granthवेध</string>
+    <string name="title_activity_main">Granthवेध</string>
+    <string name="package_name">com.granthvedh.app</string>
+    <string name="custom_url_scheme">com.granthvedh.app</string>
+</resources>

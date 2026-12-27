@@ -1,0 +1,133 @@
+%% ER diagram derived from the actual SQLAlchemy models (18 application tables).
+erDiagram
+    SUBJECTS {
+        uuid id PK
+        varchar name UK
+        varchar code UK
+        text description
+    }
+    AUTHORS {
+        uuid id PK
+        varchar name UK
+        text bio
+    }
+    BOOKS {
+        uuid id PK
+        varchar isbn UK
+        varchar title
+        smallint publication_year
+        varchar language
+        jsonb keywords
+        uuid subject_id FK
+    }
+    BOOK_AUTHORS {
+        uuid book_id PK_FK
+        uuid author_id PK_FK
+        smallint author_order
+    }
+    BOOK_COPIES {
+        uuid id PK
+        uuid book_id FK
+        uuid shelf_id FK
+        varchar accession_number UK
+        varchar status
+        varchar condition
+    }
+    LIBRARIES {
+        uuid id PK
+        varchar name
+        varchar code UK
+        text address
+    }
+    FLOORS {
+        uuid id PK
+        uuid library_id FK
+        varchar name
+        smallint level
+    }
+    SECTIONS {
+        uuid id PK
+        uuid floor_id FK
+        varchar name
+        varchar code
+    }
+    RACKS {
+        uuid id PK
+        uuid section_id FK
+        varchar code
+        text description
+    }
+    SHELVES {
+        uuid id PK
+        uuid rack_id FK
+        varchar code
+        smallint capacity
+    }
+    UNIVERSITIES {
+        uuid id PK
+        varchar name
+        varchar code UK
+    }
+    PROGRAMS {
+        uuid id PK
+        uuid university_id FK
+        varchar name
+        varchar code
+    }
+    BRANCHES {
+        uuid id PK
+        uuid program_id FK
+        varchar name
+        varchar code
+    }
+    SEMESTERS {
+        uuid id PK
+        uuid branch_id FK
+        smallint number
+        varchar name
+    }
+    SYLLABUS_DOCUMENTS {
+        uuid id PK
+        uuid semester_id FK
+        varchar title
+        varchar checksum UK
+        varchar status
+    }
+    SYLLABUS_SECTIONS {
+        uuid id PK
+        uuid document_id FK
+        uuid subject_id FK
+        varchar title
+        varchar status
+    }
+    SYLLABUS_UNITS {
+        uuid id PK
+        uuid section_id FK
+        smallint number
+        varchar title
+    }
+    SYLLABUS_TOPICS {
+        uuid id PK
+        uuid unit_id FK
+        uuid parent_topic_id FK
+        varchar name
+    }
+
+    SUBJECTS ||--o{ BOOKS : classifies
+    BOOKS ||--o{ BOOK_AUTHORS : has
+    AUTHORS ||--o{ BOOK_AUTHORS : writes
+    BOOKS ||--o{ BOOK_COPIES : "has copies"
+    SHELVES ||--o{ BOOK_COPIES : stores
+    LIBRARIES ||--o{ FLOORS : contains
+    FLOORS ||--o{ SECTIONS : contains
+    SECTIONS ||--o{ RACKS : contains
+    RACKS ||--o{ SHELVES : contains
+    UNIVERSITIES ||--o{ PROGRAMS : offers
+    PROGRAMS ||--o{ BRANCHES : has
+    BRANCHES ||--o{ SEMESTERS : has
+    SEMESTERS ||--o{ SYLLABUS_DOCUMENTS : owns
+    SYLLABUS_DOCUMENTS ||--o{ SYLLABUS_SECTIONS : contains
+    SUBJECTS ||--o{ SYLLABUS_SECTIONS : identifies
+    SYLLABUS_SECTIONS ||--o{ SYLLABUS_UNITS : contains
+    SYLLABUS_UNITS ||--o{ SYLLABUS_TOPICS : contains
+    SYLLABUS_TOPICS ||--o{ SYLLABUS_TOPICS : "parent of"

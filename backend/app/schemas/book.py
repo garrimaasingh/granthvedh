@@ -58,3 +58,14 @@ class BookDetail(BookListItem):
     description: str | None
     keywords: list[str]
     copies: list[BookCopyRead]
+
+
+class BookImportRowError(BaseModel):
+    row: int
+    message: str
+
+
+class BookImportResult(BaseModel):
+    created: int
+    total_rows: int
+    failed: list[BookImportRowError]

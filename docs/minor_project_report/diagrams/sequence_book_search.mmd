@@ -1,0 +1,33 @@
+%% Sequence diagram - searching for a book and opening its details.
+sequenceDiagram
+    actor Student
+    participant UI as "CataloguePage (React)"
+    participant Hook as "useBooks hook"
+    participant API as "FastAPI /books"
+    participant Svc as "BookService"
+    participant Repo as "BookRepository"
+    participant DB as "PostgreSQL"
+
+    Student->>UI: types "normalization"
+    UI->>Hook: debounced query (300 ms)
+    Hook->>API: GET /api/v1/books?q=normalization&page=1&page_size=9
+    API->>Svc: list_books(q, pagination)
+    Svc->>Repo: list(filters, page, page_size)
+    Repo->>DB: SELECT books WHERE title ILIKE ... OR EXISTS(author) ... LIMIT/OFFSET
+    DB-->>Repo: rows + count
+    Repo-->>Svc: books with copies loaded
+    Svc-->>API: (items, total)
+    API-->>Hook: 200 Page[BookListItem]
+    Hook-->>UI: data
+    UI-->>Student: cards with availability
+
+    Student->>UI: opens a book card
+    UI->>API: GET /api/v1/books/{book_id}
+    API->>Svc: get_book(id)
+    Svc->>Repo: get(id) with location options
+    Repo->>DB: SELECT book + copies + shelves + racks ...
+    DB-->>Repo: rows
+    Repo-->>Svc: Book with copies
+    Svc-->>API: Book
+    API-->>UI: 200 BookDetail
+    UI-->>Student: metadata, copies, locations, map link

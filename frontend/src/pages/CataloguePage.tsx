@@ -36,14 +36,14 @@ export function CataloguePage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <section className="mb-10 border-b border-paper-200 pb-8">
-        <p className="text-xs uppercase tracking-[0.25em] text-accent-600">
+      <section className="mb-10 overflow-hidden rounded-sm bg-ink-900 px-5 py-8 text-paper-50 sm:px-8">
+        <p className="text-xs uppercase tracking-[0.25em] text-accent-300">
           Academic resource discovery
         </p>
-        <h1 className="mt-3 max-w-2xl font-display text-4xl leading-tight text-ink-900 sm:text-5xl">
+        <h1 className="mt-3 max-w-2xl font-display text-4xl leading-tight sm:text-5xl">
           Find the book that fits your syllabus.
         </h1>
-        <p className="mt-3 max-w-2xl text-ink-500">
+        <p className="mt-3 max-w-2xl text-paper-200/80">
           Search the catalogue, compare availability and locate the copy on the shelf.
         </p>
 

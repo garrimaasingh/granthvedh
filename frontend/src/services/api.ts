@@ -1,5 +1,62 @@
-const API_BASE_URL: string =
+const API_BASE_URL_STORAGE_KEY = 'granthvedh.apiBaseUrl'
+const DEFAULT_API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000/api/v1'
+
+export function normalizeApiBaseUrl(url: string): string {
+  return url.trim().replace(/\/+$/, '')
+}
+
+/** Runtime server address: saved setting first, build-time default otherwise. */
+export function getApiBaseUrl(): string {
+  try {
+    const stored = window.localStorage.getItem(API_BASE_URL_STORAGE_KEY)
+    if (stored?.trim()) return normalizeApiBaseUrl(stored)
+  } catch {
+    // Storage can be unavailable; fall back to the default.
+  }
+  return normalizeApiBaseUrl(DEFAULT_API_BASE_URL)
+}
+
+export function setApiBaseUrl(url: string): void {
+  window.localStorage.setItem(API_BASE_URL_STORAGE_KEY, normalizeApiBaseUrl(url))
+}
+
+export function resetApiBaseUrl(): void {
+  window.localStorage.removeItem(API_BASE_URL_STORAGE_KEY)
+}
+
+export function isInsecureApiUrl(url: string = getApiBaseUrl()): boolean {
+  return url.startsWith('http://')
+}
+
+/** Round-trips the health endpoint of a candidate server before saving it. */
+export async function testApiServer(url: string): Promise<void> {
+  const target = normalizeApiBaseUrl(url)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 5000)
+  try {
+    const response = await fetch(`${target}/health`, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) {
+      throw new ApiError(
+        response.status,
+        'SERVER_UNREACHABLE',
+        `The server answered with HTTP ${response.status}.`,
+      )
+    }
+  } catch (caught) {
+    if (caught instanceof ApiError) throw caught
+    throw new ApiError(
+      0,
+      'SERVER_UNREACHABLE',
+      'Could not reach that server. Check the address and that the backend is running.',
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -77,7 +134,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 
   let response: Response
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(`${getApiBaseUrl()}${path}`, {
       ...init,
       headers,
       body:
@@ -117,5 +174,3 @@ export function toApiError(error: unknown): ApiError {
     error instanceof Error ? error.message : 'Something went wrong.',
   )
 }
-
-export { API_BASE_URL }

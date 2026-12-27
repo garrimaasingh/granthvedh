@@ -1,0 +1,34 @@
+%% Mobile application navigation flow (Capacitor Android shell).
+flowchart TD
+    SPLASH["Splash screen<br/>(Granthवेध brand)"] --> HOME["Catalogue tab<br/>(/) "]
+
+    HOME --> SYL["Syllabus tab<br/>(/syllabus)"]
+    HOME --> MAP["Map tab<br/>(/map)"]
+    HOME --> ADM["Librarian tab<br/>(/admin)"]
+
+    HOME --> DETAIL["Book detail<br/>(/books/:bookId)"]
+    DETAIL -->|"back"| HOME
+    DETAIL -->|"View on library map"| MAP_HL["Map with shelf highlighted<br/>(/map?library=...&shelf=...)"]
+
+    SYL -->|"filters: semester, subject"| SYL
+    MAP --> MAP_HL
+
+    ADM --> ADMIN_HOME["Librarian workspace"]
+    ADMIN_HOME --> BOOKS["Books manager"]
+    ADMIN_HOME --> COPIES["Copies per book"]
+    ADMIN_HOME --> AUTHORS["Authors"]
+    ADMIN_HOME --> SUBJECTS["Subjects"]
+    ADMIN_HOME --> LOCATIONS["Library locations"]
+    ADMIN_HOME --> ACADEMIC["Academic structure"]
+    ADMIN_HOME --> SYLLABUS["Syllabus documents"]
+    ADMIN_HOME --> SETTINGS["Server settings"]
+
+    BOOKS -->|"back"| ADMIN_HOME
+    SETTINGS -->|"save address"| RELOAD["Reload application"]
+
+    subgraph Tabs["Bottom tab bar (mobile)"]
+        HOME
+        SYL
+        MAP
+        ADM
+    end

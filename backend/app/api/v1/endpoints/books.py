@@ -1,13 +1,20 @@
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db
-from app.schemas.book import BookCreate, BookDetail, BookListItem, BookUpdate
+from app.schemas.book import (
+    BookCreate,
+    BookDetail,
+    BookImportResult,
+    BookListItem,
+    BookUpdate,
+)
 from app.schemas.book_copy import BookCopyCreate, BookCopyRead
 from app.schemas.common import Page
+from app.services.book_import import import_books_csv
 from app.services.book_service import BookService
 
 router = APIRouter()
@@ -50,6 +57,12 @@ def list_books(
 @router.post("", response_model=BookDetail, status_code=status.HTTP_201_CREATED)
 def create_book(payload: BookCreate, db: Session = Depends(get_db)):
     return BookService(db).create_book(payload)
+
+
+@router.post("/import", response_model=BookImportResult)
+async def import_books(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    content = await file.read()
+    return import_books_csv(db, content)
 
 
 @router.get("/{book_id}", response_model=BookDetail)

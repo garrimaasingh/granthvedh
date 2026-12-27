@@ -17,7 +17,7 @@ export function FilterBar({
 }: FilterBarProps) {
   return (
     <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <label className="flex items-center gap-2 text-ink-500">
+      <label className="flex items-center gap-2 text-paper-200/80">
         <span className="text-xs uppercase tracking-[0.15em]">Subject</span>
         <select
           value={subjectId}
@@ -33,7 +33,7 @@ export function FilterBar({
         </select>
       </label>
 
-      <label className="flex items-center gap-2 text-ink-600">
+      <label className="flex items-center gap-2 text-paper-200/80">
         <input
           type="checkbox"
           checked={availableOnly}

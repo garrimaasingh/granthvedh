@@ -11,7 +11,7 @@ interface BookCardProps {
 
 export function BookCard({ book }: BookCardProps) {
   return (
-    <article className="group h-full rounded-sm border border-paper-200 bg-white/70 p-4 transition-colors hover:border-accent-300">
+    <article className="group h-full rounded-sm border border-paper-200 bg-paper-100/70 p-4 transition-colors hover:border-accent-300">
       <Link
         to={`/books/${book.id}`}
         className="flex h-full flex-col gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-600/30"

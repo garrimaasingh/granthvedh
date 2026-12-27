@@ -1,0 +1,20 @@
+%% Project workflow - from syllabus to located book.
+flowchart TD
+    A(["Start"]) --> B["Librarian uploads syllabus PDF"]
+    B --> C{"File valid PDF?<br/>size, checksum"}
+    C -- No --> C1["Show API error<br/>(422 / 409)"] --> B
+    C -- Yes --> D["Store file + document record<br/>(status: uploaded)"]
+    D --> E["Queue extraction worker"]
+    E --> F["PyMuPDF page text extraction"]
+    F --> G{"Scanned pages?"}
+    G -- "Some" --> G1["Flag pages for OCR<br/>(not implemented)"] --> H
+    G -- "No" --> H["Save page artifact<br/>(status: ready for review)"]
+    H --> I["Heuristic parser<br/>sections / units / topics"]
+    I --> J["Librarian assigns subject,<br/>edits units and topics"]
+    J --> K{"Verified?"}
+    K -- No --> J
+    K -- Yes --> L["Section read-only<br/>(authoritative syllabus)"]
+    L --> M["Student searches catalogue<br/>or browses verified syllabus"]
+    M --> N["Book detail: availability,<br/>authors, subject, copy locations"]
+    N --> O["Library map<br/>highlights shelf"]
+    O --> P(["End"])
